@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Smart Waste Management Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        h1 { color: #2c3e50; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: center; }
+        th { background-color: #f2f2f2; }
+    </style>
+</head>
+<body>
+<h1>♻️ Smart Waste Management Dashboard</h1>
+
+<h2>Forecasted Waste Generation</h2>
+<table id="forecastTable">
+    <thead>
+    <tr>
+        <th>Location</th>
+        <th>Current Count</th>
+        <th>Predicted Count</th>
+    </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<h2>High-Volume Locations</h2>
+<table id="highVolumeTable">
+    <thead>
+    <tr>
+        <th>Location</th>
+        <th>Waste Count</th>
+        <th>Assigned Worker</th>
+    </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<script>
+    async function loadDashboard() {
+        try {
+            const response = await fetch('/api/dashboard_data');
+            const data = await response.json();
+
+            // Forecast table
+            const forecastBody = document.querySelector('#forecastTable tbody');
+            forecastBody.innerHTML = '';
+            data.forecast.forEach(f => {
+                const row = document.createElement('tr');
+                row.innerHTML = `<td>${f.location}</td><td>${f.count}</td><td>${Math.round(f.predicted)}</td>`;
+                forecastBody.appendChild(row);
+            });
+
+            // High-volume table
+            const highBody = document.querySelector('#highVolumeTable tbody');
+            highBody.innerHTML = '';
+            data.highVolume.forEach(h => {
+                const allocation = data.allocations.find(a => a.location === h.location);
+                const worker = allocation ? allocation.assigned_worker : 'N/A';
+                const row = document.createElement('tr');
+                row.innerHTML = `<td>${h.location}</td><td>${h.count}</td><td>${worker}</td>`;
+                highBody.appendChild(row);
+            });
+
+        } catch (err) {
+            console.error('Error loading dashboard:', err);
+            document.querySelector('#forecastTable tbody').innerHTML = '<tr><td colspan="3">Failed to load data</td></tr>';
+            document.querySelector('#highVolumeTable tbody').innerHTML = '<tr><td colspan="3">Failed to load data</td></tr>';
+        }
+    }
+
+    window.onload = loadDashboard;
+</script>
+</body>
+</html>
